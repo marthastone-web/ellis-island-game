@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7th GRADE HISTORY LAB: The Golden Door</title>
+    <style>
+        :root {
+            --bg-color: #1a1613;
+            --panel-color: #2b231d;
+            --text-color: #1c1814; /* Darker text for paper readability */
+            --accent-color: #8b1e1e;
+            --gold-color: #b57c2a;
+        }
+        body {
+            font-family: 'Georgia', serif;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#3a3028 1px, transparent 0);
+            background-size: 24px 24px;
+            color: #f7f4ea;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #game-container {
+            width: 100%;
+            max-width: 900px;
+            background-color: var(--panel-color);
+            border: 4px solid #3d3127;
+            border-radius: 4px;
+            padding: 35px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.9);
+            box-sizing: border-box;
+        }
+        header {
+            text-align: center;
+            border-bottom: 3px double #705843;
+            padding-bottom: 15px;
+            margin-bottom: 35px;
+        }
+        h1 { margin: 0; color: #f2b361; text-transform: uppercase; font-size: 28px; letter-spacing: 1px; }
+        .timer-bar {
+            font-family: monospace;
+            font-size: 26px;
+            color: #ff5555;
+            text-align: center;
+            margin: 15px 0 0 0;
+            background: #110d0a;
+            padding: 8px;
+            border: 1px solid #443322;
+        }
+        .zone { display: none; }
+        .zone.active { display: block; }
+        
+        /* --- VINTAGE PAPER STYLE --- */
+        .historical-document {
+            background-color: #f4edd2; /* Aged Paper Color */
+            color: var(--text-color);
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid #d1c7a7;
+            box-shadow: 
+                2px 2px 0px #e5dcbd,
+                4px 4px 0px #d8cfaf,
+                0px 8px 16px rgba(0,0,0,0.5); /* Layered paper effect */
+            border-radius: 2px;
+            position: relative;
+        }
+        
+        /* Official Stamp/Header look */
+        .doc-header {
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            border-bottom: 2px solid #5c5240;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: #4a3e2c;
+        }
+        
+        .doc-stamp {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            border: 3px dashed var(--accent-color);
+            color: var(--accent-color);
+            padding: 5px 10px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            transform: rotate(8deg);
+            opacity: 0.85;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+
+        .history-lesson {
+            font-size: 15px;
+            line-height: 1.6;
+            text-align: justify;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px dashed #bdae8c;
+        }
+        .history-lesson strong { color: var(--accent-color); }
+
+        .puzzle-instructions {
+            background-color: rgba(0, 0, 0, 0.04);
+            border-left: 4px solid #7a6e53;
+            padding: 15px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        
+        /* --- ARTIFACT TABLES & LISTS --- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            background-color: rgba(255, 255, 255, 0.4);
+        }
+        th, td {
+            border: 1px solid #9c9073;
+            padding: 10px;
+            text-align: left;
+            font-size: 14px;
+        }
+        th { background-color: #e3d9b8; color: #3d3423; font-weight: bold; }
+        
+        /* --- INTERACTION INTERFACE --- */
+        .input-group {
+            margin: 25px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+            justify-content: center;
+            background: #211a14;
+            padding: 20px;
+            border: 1px dashed #705843;
+            border-radius: 4px;
+        }
+        .input-group label {
+            color: #f2b361;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+        input[type="text"], input[type="number"] {
+            background-color: #000;
+            border: 1px solid #f2b361;
+            color: #fff;
+            padding: 12px;
+            font-size: 18px;
+            font-family: monospace;
+            text-align: center;
+            width: 80%;
+            max-width: 350px;
+        }
+        button {
+            background-color: #4a382d;
+            color: #f7f4ea;
+            border: 1px solid #f2b361;
+            padding: 12px 24px;
+            font-size: 14px;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        button:hover { background-color: #614a3c; }
+        .feedback { margin-top: 10px; font-weight: bold; text-align: center; font-family: monospace; font-size: 15px;}
+        .success { color: #52cc52; }
+        .error { color: #ff6666; }
+        
+        /* --- VALVE CONTROLS --- */
+        .valve-suite {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            gap: 15px;
+        }
+        .gauge-panel {
+            text-align: center;
+            background: #e3d9b8;
+            border: 1px solid #9c9073;
+            padding: 15px;
+            width: 33%;
+            color: #000;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.2);
+        }
+        .gauge-val { font-size: 38px; font-family: monospace; font-weight: bold; color: var(--accent-color); margin: 5px 0;}
+        .target-lbl { font-size: 11px; color: #544a36; text-transform: uppercase; font-weight: bold;}
+        .gauge-panel button { background-color: #333; border-color: #000; font-size: 11px; padding: 6px; width: 100%; margin-top: 5px;}
+        
+        .control-btns {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .btn-reset { background-color: #7d2222; border-color: #ff5555; }
+        .btn-reset:hover { background-color: #9c2b2b; }
+        .hint-text {
+            background: #222;
+            padding: 12px;
+            margin-top: 12px;
+            font-size: 13px;
+            border-left: 3px solid #ffaa00;
+            display: none;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <header>
+        <h1>The Golden Door: Ellis Island Experience</h1>
+        <p style="margin: 5px 0 0 0; color: #a18c75; font-style: italic;">7th Grade History Lab & Escape Simulation</p>
+        <div class="timer-bar" id="timer">60:00</div>
+    </header>
+
+    <div id="zone1" class="zone active">
+        <div class="historical-document">
+            <div class="doc-stamp">RESTRICTED ACCESS</div>
+            <div class="doc-header">Bureau of Immigration — Case File #1902</div>
+            
+            <div class="history-lesson">
+                <strong>Historical Lesson: The Deep Ocean Divide</strong><br>
+                Imagine traveling across the Atlantic Ocean in 1902. Your entire journey was decided by how much money you could afford for a ticket. Wealthy travelers in first or second class stayed in private cabins on the upper decks. They enjoyed fresh food, clean air, and music. When the steamship finally sailed into New York Harbor past the Statue of Liberty, these wealthy passengers experienced a quick, polite visit from health inspectors right inside their private rooms. They were immediately free to step off the ship directly onto Manhattan to start their American journey.
+                <br><br>
+                However, if you were a poor immigrant, you could only afford a <strong>steerage class (third class)</strong> ticket. Steerage passengers spent up to two weeks trapped down in the dark, cramped basement of the ship right next to the noisy steering equipment. Thousands of people slept in stacked iron bunk beds with straw mattresses. The air smelled of sweat and old food, and diseases spread incredibly fast. 
+                <br><br>
+                When the ship arrived, third-class passengers were not allowed to walk off into New York. Instead, city workers pinned large numbered tags onto their heavy winter coats, grouping them like luggage. They were packed tightly onto small, open-air ferry barges and transported across the water to Ellis Island for strict processing. The U.S. government implemented the "Public Charge" law, which allowed inspectors to turn away anyone who seemed too poor, sick, or weak to hold a steady job.
+            </div>
+
+            <h3 style="margin-top:0; font-family:'Courier New', monospace; border-bottom: 1px solid #9c9073;">MANIFEST CLERK LAB ACTIVITY</h3>
+            <p>Your family has just stepped off the ferry and is locked inside a crowded holding pen. An administrative inspector claims your family manifest listing contains an error. You must unlock the secure clerk's ledger box to correct your records before the ferry guards send you back.</p>
+            
+            <div class="puzzle-instructions">
+                <strong>[INSPECTION CODE DECRYPTION KEY]</strong><br>
+                Examine the Ship's Manifest Ledger below very closely. Find the specific row for the passenger family marked as <strong>"QUESTIONED"</strong> and build your 4-digit numeric code using these exact calculations:<br><br>
+                • <strong>Digits 1 & 2:</strong> The exact Line Number assigned to the questioned family.<br>
+                • <strong>Digit 3:</strong> Take the questioned family's total number of bags, and subtract the number of bags owned by Jan De Groot.<br>
+                • <strong>Digit 4:</strong> The total number of dependent children traveling with that questioned family.
+            </div>
+
+            <h4 style="margin: 20px 0 5px 0; font-family:'Courier New', monospace;">Official Passenger Manifest (Page 112)</h4>
+            <table>
+                <thead>
+                    <tr><th>Line No.</th><th>Passenger Name</th><th>Country</th><th>Port of Departure</th><th>Bags</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>14</td><td>Giovanni Rossi</td><td>Italy</td><td>Naples</td><td>3 Bags</td><td>PASSED</td></tr>
+                    <tr style="background-color: #e8d0cc;"><td>15</td><td>The Kowalski Family</td><td>Poland</td><td>Fiume [Code: 4]</td><td>7 Bags</td><td><strong>QUESTIONED (3 kids)</strong></td></tr>
+                    <tr><td>16</td><td>Jan De Groot</td><td>Netherlands</td><td>Rotterdam</td><td>2 Bags</td><td>PASSED</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="input-group">
+            <label for="z1-padlock"><strong>Enter the 4-Digit Lock Code to Unlock the Pouch:</strong></label>
+            <input type="text" id="z1-padlock" placeholder="0000" maxlength="4">
+            <button onclick="checkZ1Padlock()">Submit Credentials</button>
+            <div id="z1-fb1" class="feedback"></div>
+        </div>
+
+        <div id="z1-phase2" style="display:none;">
+            <div class="historical-document">
+                <div class="doc-stamp">TREASURY DEPT</div>
+                <div class="doc-header">Official Currency Verification Sheet</div>
+                
+                <div class="history-lesson">
+                    <strong>Historical Lesson: The Price of Independence</strong><br>
+                    The United States wanted to guarantee that incoming immigrants wouldn't arrive penniless and require public financial aid from the government. To enforce this, the head immigration commissioner established a strict mandatory cash rule. Every single adult immigrant entering the gates had to show an officer at least <strong>$25.00 in American cash</strong> (or its exact value in foreign coins) before they were allowed through.
+                    <br><br>
+                    For poor families who had spent their life savings just to purchase a steerage ticket, this was an alarming requirement. Immigrants carrying Italian Lire, German Marks, or Russian Rubles had to wait in long lines at the island's official currency exchange booth. The money changers calculated foreign values based on daily markets and frequently charged hidden processing fees, making an already terrifying day even more stressful.
+                </div>
+                
+                <h3 style="margin-top:0; font-family:'Courier New', monospace; border-bottom: 1px solid #9c9073;">THE COIN WEIGH STATION LAB</h3>
+                <p>Inside the unlocked document box, you find a canvas pouch containing old coins. A handwritten scrap note reads: <em>"Our family has exactly 60 Russian Rubles remaining."</em></p>
+                
+                <div class="puzzle-instructions">
+                    <strong>[WEIGHT CALCULATION RULES]</strong><br>
+                    • Every incoming family must show at least $25.00 in US money to pass inspection.<br>
+                    • 1 Russian Ruble is valued at exactly $0.50 in American money.<br>
+                    • **IMPORTANT TAX NOTE:** The island officers take a 10-Ruble ferry processing fee directly out of your pouch before placing it on the scales.<br>
+                    • Every physical Ruble coin weighs exactly 10 Grams.
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label for="z1-coins"><strong>Calculate the final weight (in Grams) of the REMAINING Rubles:</strong></label>
+                <input type="number" id="z1-coins" placeholder="Total Grams">
+                <button onclick="checkZ1Scale()">Engage Scale Balance</button>
+                <div id="z1-fb2" class="feedback"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="zone2" class="zone">
+        <div class="historical-document">
+            <div class="doc-stamp">MEDICAL DIV.</div>
+            <div class="doc-header">United States Marine Hospital Service Log</div>
+            
+            <div class="history-lesson">
+                <strong>Historical Lesson: The Line Through the Great Hall</strong><br>
+                After surviving the ferry barges, steerage immigrants walked slowly up a large set of stairs into the massive, high-ceilinged Great Hall of Ellis Island. Unknown to them, doctors were already standing at the top of the stairs watching their every move. This high-speed test was known as the <strong>"six-second physical."</strong> 
+                <br><br>
+                As families dragged heavy bundles of clothes and suitcases up the steps, the doctors looked for any sign of health problems. They watched for heavy breathing, unusual limping, stiff joints, or expressions of confusion. If an immigrant stumbled, gasped, or showed signs of confusion, a doctor would draw a chalk letter directly onto their coats. Marks like <strong>"H"</strong> for Heart condition, <strong>"K"</strong> for Hernia, <strong>"B"</strong> for Back problems, or <strong>"X"</strong> for suspected mental instability broke families apart. Eye diseases were checked painfully using fingers or buttonhooks, with the <strong>"E"</strong> mark meaning Trachoma and immediate deportation.
+            </div>
+
+            <h3 style="margin-top:0; font-family:'Courier New', monospace; border-bottom: 1px solid #9c9073;">CHALK CODE LOGIC PUZZLE</h3>
+            <p>You made it to the Great Hall, but your traveling party was separated because inspectors drew chalk letters on their jackets! You must solve the doctor's tracking ledger puzzle below to figure out which passenger's coat contains the hidden master key inside its pocket.</p>
+            
+            <div class="puzzle-instructions">
+                <strong>[SURVEILLANCE LEDGER ENTRIES]:</strong><br><br>
+                1. The five passengers are: the Italian, the German, the Polish man, the Greek, and the Russian.<br>
+                2. The five chalk marks are: K, E, X, H, and B. No two marks are the same.<br>
+                3. The Italian traveler was flagged for severe abdominal pain and marked with the hernia code <strong>(K)</strong>. He is standing first in the lineup (Position 1).<br>
+                4. The passenger with the contagious eye infection mark <strong>(E)</strong> is standing in Position 4.<br>
+                5. The Russian passenger is carrying a heavy iron trunk at the absolute end of the line (Position 5).<br>
+                6. The traveler standing in the middle of the line (Position 3) failed the cognitive evaluation and received the mental mark <strong>(X)</strong>.<br>
+                7. The traveler standing in Position 2 is directly next to the Italian and has a severe heart condition mark <strong>(H)</strong>.
+            </div>
+            <p style="font-style:italic; font-size:14px; text-align:center;">Question: Which nationality is standing in Position 2 and wearing the coat marked with the Heart code (H)?</p>
+        </div>
+
+        <div class="input-group">
+            <label for="z2-coat"><strong>Type the Nationality of the person wearing the "H" coat:</strong></label>
+            <input type="text" id="z2-coat" placeholder="e.g. Italian, German...">
+            <button onclick="checkZ2Coat()">Inspect Coat Pocket</button>
+            <div id="z2-fb1" class="feedback"></div>
+        </div>
+
+        <div id="z2-phase2" style="display:none;">
+            <div class="historical-document">
+                <div class="doc-stamp">1917 REVISION</div>
+                <div class="doc-header">Literacy Assessment Card</div>
+                
+                <div class="history-lesson">
+                    <strong>Historical Lesson: The Reading Test</strong><br>
+                    In 1917, a new law said that all immigrants over 16 years old had to prove they could read. Officers handed immigrants a card with a short sentence printed in their native language (like Italian, German, or Polish). If you couldn't read the card, you were sent back home. This law was passed to make it harder for uneducated workers to enter the country.
+                </div>
+                <h3>The Secret Reading Card</h3>
+                <p>The key unlocked an inspector's desk drawer containing a punched-card reading overlay. Reading through the slots reveals these letters:</p>
+                <div style="letter-spacing: 6px; text-align: center; font-weight: bold; background-color: #ebdca7; color: #2b2211; font-size: 20px; padding: 15px; border: 1px solid #ab9d74; font-family: 'Courier New', monospace;">
+                    U - N - D - E - R - T - H - E - I - N - K - W - E - L - L
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label for="z2-keyhole"><strong>Where on the desk should you look to find the final pass-key?</strong></label>
+                <input type="text" id="z2-keyhole" placeholder="Type location here">
+                <button onclick="checkZ2Inkwell()">Search Object</button>
+                <div id="z2-fb2" class="feedback"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="zone3" class="zone">
+        <div class="historical-document">
+            <div class="doc-stamp">ENGINE ROOM</div>
+            <div class="doc-header">Infrastructure & Communications Logbook</div>
+            
+            <div class="history-lesson">
+                <strong>Historical Lesson: High-Tech Bureaucracy</strong><br>
+                By 1902, Ellis Island operated like an incredibly modern, self-contained city. It featured its own giant water storage tanks, an industrial kitchen that prepared over 3,000 hot meals every afternoon, a fully staffed medical ward, and a massive brick power plant facility that generated its own electricity and high-pressure steam heat.
+                <br><br>
+                The center of communication on the island was the Western Union Telegraph Office. For immigrants who found themselves detained or short on cash, this telegraph system was their absolute last line of hope. It allowed them to instantly wire messages to relatives who were already established in states like Illinois, Pennsylvania, or Ohio. Families could use the telegraph lines to quickly reply, mail emergency cash orders to clear the $25 entry minimum, or coordinate exact arrival times at train stations on the mainland.
+            </div>
+
+            <h3 style="margin-top:0; font-family:'Courier New', monospace; border-bottom: 1px solid #9c9073;">SWITCHBOARD CHRONOLOGY ANALYSIS</h3>
+            <p>To drop the final security locks on the station archives, you must wire the master telegraph switchboard and stabilize the mechanical steam lines. Read the historical timeline clues below to connect the jumper cables in the proper order!</p>
+
+            <div class="puzzle-instructions">
+                <strong>[TELEGRAPH WIRE ROUTING DIRECTIVES]:</strong><br>
+                Connect the three color-coded patch cables in order from step 1 to step 3 based on these historical facts:<br><br>
+                • <strong>Line 1 (Power Link):</strong> The color of the cable matching the European nation that designed and shipped the colossal copper Statue of Liberty to America. <em>(Archival Note: France = <code>Blue</code> Wire)</em><br><br>
+                • <strong>Line 2 (Signal Core):</strong> The color of the cable matching the Pennsylvania city known for Andrew Carnegie's massive, modern steel factories. <em>(Archival Note: Pittsburgh = <code>Yellow</code> Wire)</em><br><br>
+                • <strong>Line 3 (System Earth):</strong> The color of the cable matching the exact calendar year this brick facility opened after the timber building completely burned down in 1897. <em>(Archival Note: 1900 = <code>Red</code> Wire)</em>
+            </div>
+        </div>
+        
+        <div class="input-group">
+            <label for="z3-wire"><strong>Enter Wire Order (separated by commas, e.g., Blue,Yellow,Red):</strong></label>
+            <input type="text" id="z3-wire" placeholder="Color, Color, Color">
+            <button onclick="checkZ3Telegraph()">Route Telegraph Lines</button>
+            <div id="z3-fb1" class="feedback"></div>
+        </div>
+
+        <div id="z3-phase2" style="display:none;">
+            <div class="historical-document">
+                <div class="doc-stamp">PRESSURE GATE</div>
+                <div class="doc-header">Boiler Room Calibrations Matrix</div>
+                <p>The telegraph circuit is live! Now, you must turn the three mechanical brass valves to safely balance the facility's steam heat grid. Rotate the valves until all three pressure dials register **exactly 7** simultaneously to trip the main breaker and swing open the exit gates.</p>
+                
+                <div class="puzzle-instructions">
+                    <strong>[VALVE REGULATION MATRIX CODES]:</strong><br>
+                    • LEFT VALVE: Adds +2 to Gauge 1 | Subtracts -1 from Gauge 2<br>
+                    • CENTER VALVE: Adds +3 to Gauge 2 | Adds +1 to Gauge 3<br>
+                    • RIGHT VALVE: Subtracts -1 from Gauge 1 | Adds +2 to Gauge 3
+                </div>
+
+                <div class="valve-suite">
+                    <div class="gauge-panel">
+                        <div style="font-weight:bold; font-size:12px;">GAUGE 1</div>
+                        <div id="g1" class="gauge-val">6</div>
+                        <div class="target-lbl">Target: 7</div>
+                        <button onclick="turnValve('left')">Rotate Valve</button>
+                    </div>
+                    <div class="gauge-panel">
+                        <div style="font-weight:bold; font-size:12px;">GAUGE 2</div>
+                        <div id="g2" class="gauge-val">5</div>
+                        <div class="target-lbl">Target: 7</div>
+                        <button onclick="turnValve('center')">Rotate Valve</button>
+                    </div>
+                    <div class="gauge-panel">
+                        <div style="font-weight:bold; font-size:12px;">GAUGE 3</div>
+                        <div id="g3" class="gauge-val">4</div>
+                        <div class="target-lbl">Target: 7</div>
+                        <button onclick="turnValve('right')">Rotate Valve</button>
+                    </div>
+                </div>
+
+                <div class="control-btns">
+                    <button class="btn-reset" onclick="resetValves()">Reset Calibrations [6,5,4]</button>
+                    <button style="background-color: #5c5240; border-color: #3d3423;" onclick="toggleHint()">Request Manual Hint</button>
+                </div>
+                
+                <div id="valve-hint" class="hint-text">
+                    <strong>Student System Hint:</strong> The gauges reset to [6, 5, 4]. Try rotating the Left Valve once, the Center Valve once, and the Right Valve once.
+                </div>
+            </div>
+            <div id="z3-fb2" class="feedback" style="margin-top:20px;"></div>
+        </div>
+    </div>
+
+    <div id="win-screen" class="zone">
+        <div class="historical-document" style="background-color: #e2f0d9; border-color: #b5c7a3; text-align: center;">
+            <div class="doc-stamp" style="border-color:#2e6930; color:#2e6930;">ADMITTED</div>
+            <div class="doc-header" style="border-color:#7a9c68; color:#3b5c2b;">United States Department of Commerce and Labor</div>
+            
+            <h2 style="font-size: 32px; color: #2e6930; margin: 10px 0; font-family:'Courier New', monospace; font-weight:bold;">IMMIGRATION STATUS: APPROVED</h2>
+            <p style="font-size: 16px; line-height: 1.6; color: #244017;">A loud steam ferry whistle blows through the harbor! Your papers are stamped **APPROVED**, the vault opens up, and you board the boat to Manhattan. Welcome to America!</p>
+            
+            <div class="puzzle-instructions" style="background-color: rgba(255,255,255,0.6); border-left-color: #4d8045; text-align:left; color:#1e3314;">
+                <strong>CONGRATULATIONS STUDENT INSPECTORS! YOU ESCAPED!</strong><br><br>
+                You have successfully completed the escape room and safely navigated the real-world history, literacy obstacles, and bureaucratic hurdles faced by over 12 million immigrants at Ellis Island!
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let time = 3600;
+    let timerElement = document.getElementById('timer');
+    let gauges = [6, 5, 4];
+
+    let countdown = setInterval(() => {
+        if (time > 0) {
+            time--;
+            let mins = Math.floor(time / 60);
+            let secs = time % 60;
+            timerElement.innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        } else {
+            clearInterval(countdown);
+            alert("Time's up! Your ship has been sent back to Europe.");
+        }
+    }, 1000);
+
+    function checkZ1Padlock() {
+        let val = document.getElementById('z1-padlock').value.trim();
+        let fb = document.getElementById('z1-fb1');
+        if(val === "1553") {
+            fb.className = "feedback success";
+            fb.innerText = "✓ CODE VALIDATED: The locked ledger case snaps open! File retrieved.";
+            document.getElementById('z1-phase2').style.display = 'block';
+        } else {
+            fb.className = "feedback error";
+            fb.innerText = "✗ REJECTED: Vault pins jammed. Recalculate based on Line #15.";
+        }
+    }
+
+    function checkZ1Scale() {
+        let val = document.getElementById('z1-coins').value.trim();
+        let fb = document.getElementById('z1-fb2');
+        if(parseInt(val) === 500) {
+            fb.className = "feedback success";
+            fb.innerText = "✓ BALANCED: Mass parameters match. Forwarding party to Registry Hall...";
+            setTimeout(() => { switchZone('zone1', 'zone2'); }, 2500);
+        } else {
+            fb.className = "feedback error";
+            fb.innerText = "✗ SYSTEM IMBALANCE: Scale tilt failed. Subtract the 10-Ruble fee first.";
+        }
+    }
+
+    function checkZ2Coat() {
+        let val = document.getElementById('z2-coat').value.trim().toLowerCase();
+        let fb = document.getElementById('z2-fb1');
+        if(val === "german") {
+            fb.className = "feedback success";
+            fb.innerText = "✓ MATCH FOUND: German jacket pocket yields the drawer key overlay card!";
+            document.getElementById('z2-phase2').style.display = 'block';
+        } else {
+            fb.className = "feedback error";
+            fb.innerText = "✗ EMPTY POCKET: This passenger's tag does not match code configuration H.";
+        }
+    }
+
+    function checkZ2Inkwell() {
+        let val = document.getElementById('z2-keyhole').value.trim().toLowerCase();
+        let fb = document.getElementById('z2-fb2');
+        if(val === "inkwell" || val === "the inkwell") {
+            fb.className = "feedback success";
+            fb.innerText = "✓ TARGET CONFIRMED: Secret panel behind the inkwell found! Advancing to Central Switchboard...";
+            setTimeout(() => { switchZone('zone2', 'zone3'); }, 2500);
+        } else {
+            fb.className = "feedback error";
+            fb.innerText = "✗ INVALID LOCATION: No assets detected at that location. Read card pattern.";
+        }
+    }
+
+    function checkZ3Telegraph() {
+        let val = document.getElementById('z3-wire').value.trim().toLowerCase().replace(/\s+/g, '');
+        if(val === "blue,yellow,red") {
+            document.getElementById('z3-fb1').className = "feedback success";
+            document.getElementById('z3-fb1').innerText = "✓ CIRCUIT ONLINE: Relays clicked shut. Main steam regulators activated.";
+            document.getElementById('z3-phase2').style.display = 'block';
+        } else {
+            document.getElementById('z3-fb1').className = "feedback error";
+            document.getElementById('z3-fb1').innerText = "✗ LINE DEAD: Short circuit detected. Review historical timeline connection sequence.";
+        }
+    }
+
+    function turnValve(type) {
+        if(type === 'left') {
+            gauges[0] += 2;
+            gauges[1] -= 1;
+        } else if(type === 'center') {
+            gauges[1] += 3;
+            gauges[2] += 1;
+        } else if(type === 'right') {
+            gauges[0] -= 1;
+            gauges[2] += 2;
+        }
+        
+        document.getElementById('g1').innerText = gauges[0];
+        document.getElementById('g2').innerText = gauges[1];
+        document.getElementById('g3').innerText = gauges[2];
+
+        if(gauges[0] === 7 && gauges[1] === 7 && gauges[2] === 7) {
+            document.getElementById('z3-fb2').className = "feedback success";
+            document.getElementById('z3-fb2').innerText = "✓ STABILIZED: Pressure lock released! Archives opening!";
+            clearInterval(countdown);
+            setTimeout(() => { switchZone('zone3', 'win-screen'); }, 2500);
+        }
+    }
+
+    function resetValves() {
+        gauges = [6, 5, 4];
+        document.getElementById('g1').innerText = gauges[0];
+        document.getElementById('g2').innerText = gauges[1];
+        document.getElementById('g3').innerText = gauges[2];
+        document.getElementById('z3-fb2').className = "feedback";
+        document.getElementById('z3-fb2').innerText = "Gauges reset.";
+    }
+
+    function toggleHint() {
+        let h = document.getElementById('valve-hint');
+        h.style.display = (h.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function switchZone(oldZ, newZ) {
+        document.getElementById(oldZ).classList.remove('active');
+        document.getElementById(newZ).classList.add('active');
+    }
+</script>
+
+</body>
+</html>
